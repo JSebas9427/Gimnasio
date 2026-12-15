@@ -208,7 +208,8 @@
             Accesos ({{ accesos.length }})
           </ng-template>
           <div class="tab-content">
-            <table mat-table [dataSource]="accesos" class="full-width" *ngIf="accesos.length > 0; else sinAccesos">
+            <ng-container *ngIf="accesos.length > 0; else sinAccesos">
+            <table mat-table [dataSource]="accesosDS" class="full-width">
 
               <ng-container matColumnDef="horaAcceso">
                 <th mat-header-cell *matHeaderCellDef>Hora</th>
@@ -253,6 +254,8 @@
               <tr mat-header-row *matHeaderRowDef="columnasAccesos"></tr>
               <tr mat-row *matRowDef="let row; columns: columnasAccesos;"></tr>
             </table>
+            <app-paginador clave="accesos-reportes"></app-paginador>
+            </ng-container>
 
             <ng-template #sinAccesos>
               <div class="sin-datos">

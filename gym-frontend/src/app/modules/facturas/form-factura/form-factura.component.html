@@ -14,7 +14,7 @@
     <mat-label>Vendedor</mat-label>
     <mat-select formControlName="ccVendedor">
       <mat-option *ngFor="let v of vendedores" [value]="v.cc">
-        {{ v.nombre1 }} {{ v.apellido1 }} — CC {{ v.cc }}
+        {{ v.nombre1 }} {{ v.apellido1 }} — CC {{ v.cc }}{{ v.activo === false ? " (desactivado)" : "" }}
       </mat-option>
     </mat-select>
     <mat-error>El vendedor es obligatorio</mat-error>

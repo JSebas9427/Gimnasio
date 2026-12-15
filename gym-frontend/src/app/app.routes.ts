@@ -30,5 +30,9 @@ export const routes: Routes = [
     path: 'metodos-pago',
     loadChildren: () => import('./modules/metodos-pago/metodos-pago.module').then(m => m.MetodosPagoModule)
   },
+  {
+    path: 'establecimiento',
+    loadComponent: () => import('./modules/establecimiento/establecimiento.component').then(m => m.EstablecimientoComponent)
+  },
   { path: '**', redirectTo: 'dashboard' }
 ];

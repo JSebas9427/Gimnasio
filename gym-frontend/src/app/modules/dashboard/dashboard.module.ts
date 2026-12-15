@@ -1,3 +1,4 @@
+import { PaginadorComponent } from '../../shared/components/paginador/paginador.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -22,6 +23,7 @@ const routes: Routes = [{ path: '', component: DashboardComponent }];
 @NgModule({
   declarations: [DashboardComponent],
   imports: [
+    PaginadorComponent,
     CommonModule,
     FormsModule,
     RouterModule.forChild(routes),

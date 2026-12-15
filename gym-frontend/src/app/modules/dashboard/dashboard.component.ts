@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { MatTableDataSource } from '@angular/material/table';
+import { MatPaginator } from '@angular/material/paginator';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { interval, Subscription } from 'rxjs';
@@ -32,7 +34,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   estadoTorniquete: EstadoTorniquete = 'VERIFICANDO';
   modoSimulado = false;
 
-  registrosAcceso: AccesoDTO[] = [];
+  // Tabla de accesos paginada: registrosAcceso sigue usándose como arreglo en el resto del código
+  accesosDS = new MatTableDataSource<AccesoDTO>([]);
+  get registrosAcceso(): AccesoDTO[] { return this.accesosDS.data; }
+  set registrosAcceso(v: AccesoDTO[]) { this.accesosDS.data = v; }
+  // La tabla está dentro de un *ngIf: el paginador aparece y desaparece con ella
+  @ViewChild(MatPaginator) set paginadorAccesos(p: MatPaginator | undefined) { this.accesosDS.paginator = p ?? null; }
   columnasAcceso = ['horaAcceso', 'cc', 'nombre', 'tipoPersona', 'metodo', 'estadoAcceso'];
 
   cumpleaniosMes: CumpleaniosDTO[] = [];
@@ -113,7 +120,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   permitirAcceso(): void {
     if (!this.clienteIngreso) return;
     this.abriendo = true;
-    this.torniqueteService.registrarAcceso(this.clienteIngreso.cc ?? 0, this.clienteIngreso.accesoPermitido)
+    this.torniqueteService.registrarAcceso(this.clienteIngreso.cc ?? 0, this.clienteIngreso.accesoPermitido,
+                                           this.clienteIngreso.motivoDenegacion)
       .subscribe(resultado => {
         this.abriendo = false;
         this.snackBar.open(resultado.mensaje, 'Cerrar', { duration: 3000 });

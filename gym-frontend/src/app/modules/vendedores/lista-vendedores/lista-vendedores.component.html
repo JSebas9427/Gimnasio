@@ -16,6 +16,10 @@
   </button>
 </mat-form-field>
 
+<mat-slide-toggle class="toggle-inactivos" color="primary" [(ngModel)]="mostrarInactivos" (change)="cargar()">
+  Mostrar empleados desactivados
+</mat-slide-toggle>
+
 <!-- Spinner -->
 <div class="spinner-wrap" *ngIf="cargando">
   <mat-spinner diameter="40"></mat-spinner>
@@ -36,6 +40,7 @@
           <button class="nombre-link" (click)="verPerfil(v.cc)">
             {{ v.nombre1 }} {{ v.apellido1 }}
           </button>
+          <span class="chip-inactivo" *ngIf="v.activo === false">Desactivado</span>
         </td>
       </ng-container>
 
@@ -63,20 +68,23 @@
           <button mat-icon-button color="primary" matTooltip="Editar" (click)="abrir(v)">
             <mat-icon>edit</mat-icon>
           </button>
-          <button mat-icon-button color="warn" matTooltip="Eliminar" (click)="eliminar(v)">
-            <mat-icon>delete</mat-icon>
+          <button mat-icon-button *ngIf="v.activo !== false" matTooltip="Desactivar (conserva sus facturas)" (click)="desactivar(v)">
+            <mat-icon>person_off</mat-icon>
+          </button>
+          <button mat-icon-button *ngIf="v.activo === false" color="primary" matTooltip="Reactivar" (click)="reactivar(v)">
+            <mat-icon>person_add</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" matTooltip="Eliminar definitivamente (solo registros creados por error)" (click)="eliminar(v)">
+            <mat-icon>delete_forever</mat-icon>
           </button>
         </td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-      <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnas;" [class.fila-inactiva]="row.activo === false"></tr>
     </table>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]"
-               pageSize="10"
-               showFirstLastButtons>
-</mat-paginator>
+    <app-paginador clave="vendedores"></app-paginador>
 
     <div class="empty" *ngIf="vendedores.data.length === 0">
       <mat-icon>manage_search</mat-icon>

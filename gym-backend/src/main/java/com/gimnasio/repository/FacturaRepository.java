@@ -1,6 +1,8 @@
 package com.gimnasio.repository;
 
+import com.gimnasio.model.Cliente;
 import com.gimnasio.model.Factura;
+import com.gimnasio.model.Vendedor;
 import com.gimnasio.model.enums.TipoFactura;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -51,6 +53,25 @@ public interface FacturaRepository extends JpaRepository<Factura, Integer>, JpaS
 
     // La búsqueda combinada de facturas (texto + mes/año) está en
     // BusquedaSpecs.facturas(q, mes, anio) y se ejecuta con findAll(spec, sort).
+
+    // ── Cambio de CC / eliminación definitiva ─────────────────────────────
+    long countByCliente_Cc(Integer clienteCc);
+    long countByVendedor_Cc(Integer vendedorCc);
+
+    // Facturas de un vendedor que pertenecen a clientes registrados (mensualidades ajenas)
+    @Query("SELECT COUNT(DISTINCT f.cliente.cc) FROM Factura f WHERE f.vendedor.cc = :cc AND f.cliente IS NOT NULL")
+    long countClientesAfectadosPorVendedor(@Param("cc") Integer vendedorCc);
+
+    @Query("SELECT COALESCE(SUM(d.valorPagado),0) FROM DetalleFactura d WHERE d.factura.cliente.cc = :cc")
+    BigDecimal sumPagadoByCliente(@Param("cc") Integer clienteCc);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE Factura f SET f.cliente = :nuevo WHERE f.cliente.cc = :anterior")
+    int reasignarCliente(@Param("anterior") Integer anterior, @Param("nuevo") Cliente nuevo);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE Factura f SET f.vendedor = :nuevo WHERE f.vendedor.cc = :anterior")
+    int reasignarVendedor(@Param("anterior") Integer anterior, @Param("nuevo") Vendedor nuevo);
 
     // ── Métodos de pago ──────────────────────────────────────────────────
     long countByMetodoPago(String metodoPago);

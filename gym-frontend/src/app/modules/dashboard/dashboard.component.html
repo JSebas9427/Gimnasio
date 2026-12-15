@@ -112,9 +112,13 @@
                 <mat-icon>work</mat-icon>
                 <span>Cargo: <strong>{{ clienteIngreso.cargo }}</strong></span>
               </div>
-              <div class="acceso-permitido-banner">
+              <div class="acceso-permitido-banner" *ngIf="clienteIngreso.accesoPermitido">
                 <mat-icon>verified</mat-icon>
                 <span>Acceso permitido — Personal del gimnasio</span>
+              </div>
+              <div class="denegacion-msg" *ngIf="!clienteIngreso.accesoPermitido">
+                <mat-icon>block</mat-icon>
+                <span>{{ clienteIngreso.motivoDenegacion || 'Empleado desactivado' }}</span>
               </div>
             </ng-container>
 
@@ -377,8 +381,8 @@
       </mat-card-title>
     </mat-card-header>
     <mat-card-content>
-      <table mat-table [dataSource]="registrosAcceso" class="full-width"
-             *ngIf="registrosAcceso.length > 0; else sinAccesos">
+      <ng-container *ngIf="registrosAcceso.length > 0; else sinAccesos">
+      <table mat-table [dataSource]="accesosDS" class="full-width">
 
         <ng-container matColumnDef="horaAcceso">
           <th mat-header-cell *matHeaderCellDef>Hora</th>
@@ -431,6 +435,8 @@
         <tr mat-header-row *matHeaderRowDef="columnasAcceso"></tr>
         <tr mat-row *matRowDef="let row; columns: columnasAcceso;"></tr>
       </table>
+      <app-paginador clave="accesos-dashboard"></app-paginador>
+      </ng-container>
 
       <ng-template #sinAccesos>
         <div class="sin-datos">

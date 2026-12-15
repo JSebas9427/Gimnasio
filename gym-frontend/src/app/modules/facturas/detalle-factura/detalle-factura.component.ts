@@ -4,6 +4,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { FacturaService, FacturaDTO } from '../../../core/services/factura.service';
 import { NavegacionService } from '../../../core/services/navegacion.service';
 import { FormFacturaComponent } from '../form-factura/form-factura.component';
+import { EliminacionService } from '../../../core/services/eliminacion.service';
+import { EstablecimientoService } from '../../../core/services/establecimiento.service';
+import { Establecimiento } from '../../../core/models/models';
 
 @Component({
   selector: 'app-detalle-factura',
@@ -15,18 +18,24 @@ export class DetalleFacturaComponent implements OnInit {
   factura: FacturaDTO | null = null;
   cargando = true;
   error = false;
+  eliminada = false;
+  establecimiento: Establecimiento | null = null;
   id!: number;
 
   constructor(
     private route: ActivatedRoute,
     private facturaService: FacturaService,
     private dialog: MatDialog,
-    public navegacion: NavegacionService
+    public navegacion: NavegacionService,
+    private eliminacion: EliminacionService,
+    private establecimientoService: EstablecimientoService
   ) {}
 
   ngOnInit(): void {
     this.id = Number(this.route.snapshot.paramMap.get('id'));
     this.cargar();
+    // Encabezado (nombre, NIT…); si falla, la factura se muestra con el nombre por defecto
+    this.establecimientoService.obtener().subscribe({ next: e => this.establecimiento = e, error: () => {} });
   }
 
   cargar(): void {
@@ -46,6 +55,13 @@ export class DetalleFacturaComponent implements OnInit {
     if (!this.factura) return;
     this.dialog.open(FormFacturaComponent, { width: '540px', data: { factura: this.factura } })
       .afterClosed().subscribe(r => { if (r) this.cargar(); });
+  }
+
+  eliminar(): void {
+    if (!this.factura) return;
+    this.eliminacion.eliminarFactura(this.factura).subscribe(ok => {
+      if (ok) { this.factura = null; this.eliminada = true; }
+    });
   }
 
   imprimir(): void {

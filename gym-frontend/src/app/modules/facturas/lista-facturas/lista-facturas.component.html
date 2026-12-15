@@ -136,13 +136,17 @@
             (click)="editarFactura(f)">
       <mat-icon>edit</mat-icon>
     </button>
+    <button mat-icon-button color="warn" matTooltip="Eliminar factura"
+            (click)="eliminarFactura(f)">
+      <mat-icon>delete</mat-icon>
+    </button>
   </td>
 </ng-container>
         <tr mat-header-row *matHeaderRowDef="columnas"></tr>
         <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
 
       </table>
-       <mat-paginator [pageSize]="10" [pageSizeOptions]="[20, 30, 50, 100]" showFirstLastButtons></mat-paginator>
+       <app-paginador clave="facturas"></app-paginador>
     </div>
 
     <!-- Subtotales -->

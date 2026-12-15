@@ -1,0 +1,48 @@
+<div class="peligro-header">
+  <mat-icon class="icono-alerta">warning</mat-icon>
+  <div>
+    <h2>{{ data.titulo }}</h2>
+    <span class="irreversible">Esta acción NO se puede deshacer</span>
+  </div>
+</div>
+<div class="franja"></div>
+
+<mat-dialog-content>
+
+  <div class="objetivo">
+    <span class="objetivo-nombre">{{ data.nombre }}</span>
+    <span class="objetivo-detalle" *ngIf="data.detalle">{{ data.detalle }}</span>
+  </div>
+
+  <p class="intro">Se borrará permanentemente de la base de datos:</p>
+  <ul class="consecuencias">
+    <li *ngFor="let c of data.consecuencias" [class.grave]="c.grave">
+      <mat-icon>{{ c.icono }}</mat-icon>
+      <span>{{ c.texto }}</span>
+    </li>
+  </ul>
+
+  <mat-form-field appearance="outline" class="campo-confirmacion" *ngIf="data.reasignacion as r">
+    <mat-label>{{ r.etiqueta }}</mat-label>
+    <mat-select [(ngModel)]="reasignarA">
+      <mat-option *ngFor="let o of r.opciones" [value]="o.valor">{{ o.etiqueta }}</mat-option>
+    </mat-select>
+    <mat-hint *ngIf="r.ayuda">{{ r.ayuda }}</mat-hint>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="campo-confirmacion">
+    <mat-label>{{ data.etiquetaConfirmacion }}</mat-label>
+    <input matInput [(ngModel)]="textoEscrito" (keydown.enter)="confirmar()"
+           autocomplete="off" cdkFocusInitial>
+    <mat-hint>Escriba exactamente: <strong>{{ data.textoConfirmacion }}</strong></mat-hint>
+  </mat-form-field>
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button (click)="cancelar()">Cancelar</button>
+  <button mat-flat-button class="btn-eliminar" [disabled]="!confirmado" (click)="confirmar()">
+    <mat-icon>delete_forever</mat-icon>
+    {{ data.botonTexto || 'Eliminar definitivamente' }}
+  </button>
+</mat-dialog-actions>

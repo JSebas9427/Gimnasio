@@ -36,7 +36,8 @@
 
   .gym { display: flex; flex-direction: column; }
   .gym-nombre { font-size: 1.6rem; font-weight: 700; color: #3f51b5; }
-  .gym-sub { color: #777; font-size: 0.9rem; }
+  .gym-dato { color: #555; font-size: 0.85rem; }
+  .gym-sub { color: #777; font-size: 0.9rem; margin-top: 4px; }
 
   .numero { display: flex; flex-direction: column; align-items: flex-end; }
   .numero-label { font-size: 0.8rem; text-transform: uppercase; color: #777; letter-spacing: 1px; }

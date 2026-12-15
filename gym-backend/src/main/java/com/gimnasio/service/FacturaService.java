@@ -4,6 +4,7 @@ import com.gimnasio.dto.FacturaResponseDTO;
 import com.gimnasio.model.DetalleFactura;
 import com.gimnasio.model.Factura;
 import com.gimnasio.model.Plan;
+import com.gimnasio.model.Vendedor;
 import com.gimnasio.model.enums.TipoFactura;
 import com.gimnasio.repository.*;
 import jakarta.persistence.EntityNotFoundException;
@@ -76,8 +77,11 @@ public class FacturaService {
         List<DetalleFactura> detallesOriginales = factura.getDetalles() != null
                 ? new ArrayList<>(factura.getDetalles()) : new ArrayList<>();
 
-        vendedorRepository.findById(factura.getVendedor().getCc())
+        Vendedor vendedor = vendedorRepository.findById(factura.getVendedor().getCc())
                 .orElseThrow(() -> new EntityNotFoundException("Vendedor no encontrado"));
+        if (!vendedor.getActivo())
+            throw new IllegalArgumentException("El empleado " + vendedor.getNombre1() + " "
+                    + vendedor.getApellido1() + " está desactivado y no puede registrar facturas");
 
         if (factura.getTipo() == TipoFactura.MENSUALIDAD) {
             clienteRepository.findById(factura.getCliente().getCc())
@@ -103,6 +107,10 @@ public class FacturaService {
             factura.setNombrePersona(null);
         } else {
             factura.setNombrePersona(factura.getNombrePersona().trim());
+            // En un entreno diario lo esperado es lo que se pagó
+            for (DetalleFactura detalle : detallesOriginales) {
+                if (detalle.getValorEsperado() == null) detalle.setValorEsperado(detalle.getValorPagado());
+            }
         }
 
         factura.setFechaFactura(LocalDate.now());
@@ -142,8 +150,14 @@ public class FacturaService {
         // Actualizar vendedor
         if (request.getVendedor() != null && request.getVendedor().getCc() != null) {
             // Se asigna la entidad cargada (no el objeto del request, que solo trae la CC)
-            factura.setVendedor(vendedorRepository.findById(request.getVendedor().getCc())
-                    .orElseThrow(() -> new EntityNotFoundException("Vendedor no encontrado")));
+            Vendedor vendedor = vendedorRepository.findById(request.getVendedor().getCc())
+                    .orElseThrow(() -> new EntityNotFoundException("Vendedor no encontrado"));
+            // Una factura vieja puede conservar a su vendedor desactivado, pero no pasarse a uno
+            boolean cambiaDeVendedor = !vendedor.getCc().equals(factura.getVendedor().getCc());
+            if (cambiaDeVendedor && !vendedor.getActivo())
+                throw new IllegalArgumentException("El empleado " + vendedor.getNombre1() + " "
+                        + vendedor.getApellido1() + " está desactivado");
+            factura.setVendedor(vendedor);
         }
 
         // Actualizar cliente

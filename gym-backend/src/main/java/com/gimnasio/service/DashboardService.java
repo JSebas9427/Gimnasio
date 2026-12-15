@@ -119,14 +119,15 @@ public class DashboardService {
         Optional<Vendedor> vendedorOpt = vendedorRepository.findById(cc);
         if (vendedorOpt.isPresent()) {
             Vendedor v = vendedorOpt.get();
+            boolean activo = v.getActivo();
             return ClienteBusquedaRapidaDTO.builder()
                     .cc(v.getCc())
                     .nombreCompleto(v.getNombre1() + " " + v.getApellido1())
                     .telefono(v.getTelefono())
                     .tipoPersona("EMPLEADO")
                     .cargo(v.getCargo() != null ? v.getCargo() : "Empleado")
-                    .accesoPermitido(true)
-                    .motivoDenegacion(null)
+                    .accesoPermitido(activo)
+                    .motivoDenegacion(activo ? null : "Empleado desactivado en el sistema")
                     .build();
         }
 

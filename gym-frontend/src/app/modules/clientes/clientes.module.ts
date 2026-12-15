@@ -1,3 +1,4 @@
+import { PaginadorComponent } from '../../shared/components/paginador/paginador.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -24,6 +25,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatBadgeModule }           from '@angular/material/badge';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSortModule }      from '@angular/material/sort';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 
 @NgModule({
@@ -34,6 +36,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
     PerfilClienteComponent
   ],
   imports: [
+    PaginadorComponent,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -55,6 +58,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
     MatBadgeModule,
     MatPaginatorModule,
     MatSortModule,
+    MatSlideToggleModule,
     MatDatepickerModule,
   ]
 })

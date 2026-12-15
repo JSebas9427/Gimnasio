@@ -2,6 +2,11 @@
   <mat-spinner diameter="48"></mat-spinner>
 </div>
 
+<div class="sin-datos" *ngIf="eliminada">
+  <mat-icon>delete_forever</mat-icon>
+  <span>La factura #{{ id }} fue eliminada. Ya puede cerrar esta pestaña.</span>
+</div>
+
 <div class="sin-datos" *ngIf="!cargando && error">
   <mat-icon>receipt_long</mat-icon>
   <span>No se encontró la factura #{{ id }}</span>
@@ -10,6 +15,9 @@
 <ng-container *ngIf="!cargando && factura">
 
   <div class="acciones no-print">
+    <button mat-stroked-button color="warn" (click)="eliminar()">
+      <mat-icon>delete</mat-icon> Eliminar
+    </button>
     <button mat-stroked-button color="primary" (click)="editar()">
       <mat-icon>edit</mat-icon> Editar
     </button>
@@ -22,7 +30,10 @@
 
     <header class="factura-header">
       <div class="gym">
-        <span class="gym-nombre">Ethos Gym 🔱</span>
+        <span class="gym-nombre">{{ establecimiento?.nombre || 'Ethos Gym' }} 🔱</span>
+        <span class="gym-dato" *ngIf="establecimiento?.nit">NIT {{ establecimiento?.nit }}</span>
+        <span class="gym-dato" *ngIf="establecimiento?.direccion">{{ establecimiento?.direccion }}</span>
+        <span class="gym-dato" *ngIf="establecimiento?.telefono">Tel. {{ establecimiento?.telefono }}</span>
         <span class="gym-sub">Comprobante de pago</span>
       </div>
       <div class="numero">

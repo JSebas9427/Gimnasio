@@ -45,7 +45,7 @@ export class RegistroCompletoComponent implements OnInit {
 
   ngOnInit(): void {
     this.planService.getAll().subscribe(d => this.planes = d);
-    this.vendedorService.getAll().subscribe(d => this.vendedores = d);
+    this.vendedorService.getAll(true).subscribe(d => this.vendedores = d);   // solo activos
     this.metodoPagoService.getActivos().subscribe(d => {
       this.metodosPago = d.map(m => m.nombre);
       if (this.metodosPago.length) {

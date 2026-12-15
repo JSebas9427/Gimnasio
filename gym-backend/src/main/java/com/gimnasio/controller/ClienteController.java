@@ -1,5 +1,8 @@
 package com.gimnasio.controller;
 
+import com.gimnasio.dto.CambioCcRequestDTO;
+import com.gimnasio.dto.CambioCcResultadoDTO;
+import com.gimnasio.dto.ImpactoEliminacionDTO;
 import com.gimnasio.dto.ClientePerfilDTO;
 import com.gimnasio.dto.ClienteResumenDTO;
 import com.gimnasio.model.Cliente;
@@ -32,12 +35,13 @@ public class ClienteController {
     }
 
     // Búsqueda con filtro de estado
-    // GET /api/v1/clientes/buscar?q=juan&estado=ACTIVO
+    // GET /api/v1/clientes/buscar?q=juan&estado=ACTIVO&incluirInactivos=true  (por defecto solo activos)
     @GetMapping("/buscar")
     public ResponseEntity<List<ClienteResumenDTO>> buscar(
             @RequestParam(required = false) String q,
-            @RequestParam(required = false) String estado) {
-        return ResponseEntity.ok(clienteService.buscar(q, estado));
+            @RequestParam(required = false) String estado,
+            @RequestParam(required = false, defaultValue = "false") boolean incluirInactivos) {
+        return ResponseEntity.ok(clienteService.buscar(q, estado, incluirInactivos));
     }
 
     // Perfil completo con historial de facturas
@@ -67,6 +71,27 @@ public class ClienteController {
         clienteService.delete(cc);
         return ResponseEntity.noContent().build();
     }
+    // Qué se borraría con la eliminación definitiva (para la advertencia)
+    @GetMapping("/{cc}/impacto-eliminacion")
+    public ResponseEntity<ImpactoEliminacionDTO> impactoEliminacion(@PathVariable Integer cc) {
+        return ResponseEntity.ok(clienteService.getImpactoEliminacion(cc));
+    }
+
+    // Eliminación FÍSICA en cascada: cliente + facturas + accesos. Irreversible.
+    // (DELETE /{cc} solo lo desactiva)
+    @DeleteMapping("/{cc}/definitivo")
+    public ResponseEntity<Void> eliminarDefinitivo(@PathVariable Integer cc) {
+        clienteService.eliminarDefinitivo(cc);
+        return ResponseEntity.noContent().build();
+    }
+
+    // Corregir una CC mal digitada: mueve facturas y accesos a la nueva CC
+    @PatchMapping("/{cc}/cc")
+    public ResponseEntity<CambioCcResultadoDTO> cambiarCc(@PathVariable Integer cc,
+                                                          @Valid @RequestBody CambioCcRequestDTO body) {
+        return ResponseEntity.ok(clienteService.cambiarCc(cc, body.getNuevaCc()));
+    }
+
     // Reactivar cliente desactivado
     @PatchMapping("/{cc}/reactivar")
     public ResponseEntity<Void> reactivar(@PathVariable Integer cc) {

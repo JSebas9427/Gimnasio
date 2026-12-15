@@ -1,0 +1,68 @@
+<div class="page-header">
+  <h2>Datos del establecimiento</h2>
+</div>
+
+<div class="spinner-wrap" *ngIf="cargando">
+  <mat-spinner diameter="40"></mat-spinner>
+</div>
+
+<div class="contenido" *ngIf="!cargando">
+
+  <mat-card class="card-form">
+    <mat-card-content [formGroup]="form">
+      <p class="intro">
+        <mat-icon>info_outline</mat-icon>
+        Estos datos aparecen en el encabezado de todas las facturas.
+      </p>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nombre del establecimiento</mat-label>
+        <input matInput formControlName="nombre" maxlength="60">
+        <mat-error>El nombre es obligatorio</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>NIT / Número de identificación</mat-label>
+        <input matInput formControlName="nit" maxlength="30" placeholder="Ej: 901.234.567-8">
+        <mat-icon matSuffix>badge</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Dirección</mat-label>
+        <input matInput formControlName="direccion" maxlength="100" placeholder="Opcional">
+        <mat-icon matSuffix>place</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Teléfono</mat-label>
+        <input matInput formControlName="telefono" maxlength="20" placeholder="Opcional">
+        <mat-icon matSuffix>phone</mat-icon>
+      </mat-form-field>
+
+      <div class="acciones">
+        <button mat-raised-button color="primary" (click)="guardar()"
+                [disabled]="form.invalid || form.pristine || guardando">
+          <mat-icon>save</mat-icon> Guardar
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Vista previa del encabezado de la factura -->
+  <div class="vista-previa">
+    <span class="vista-titulo">Vista previa en la factura</span>
+    <div class="encabezado">
+      <div>
+        <span class="nombre">{{ vista.nombre || 'Nombre del establecimiento' }} 🔱</span>
+        <span class="dato" *ngIf="vista.nit">NIT {{ vista.nit }}</span>
+        <span class="dato" *ngIf="vista.direccion">{{ vista.direccion }}</span>
+        <span class="dato" *ngIf="vista.telefono">Tel. {{ vista.telefono }}</span>
+      </div>
+      <div class="numero">
+        <span class="numero-label">Factura</span>
+        <span class="numero-valor">#123</span>
+      </div>
+    </div>
+  </div>
+
+</div>

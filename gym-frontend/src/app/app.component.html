@@ -2,7 +2,7 @@
   <button mat-icon-button (click)="sidenavOpen = !sidenavOpen">
     <mat-icon>menu</mat-icon>
   </button>
-  <span class="logo"> Ethos Gym🔱</span>
+  <span class="logo">  GymSystem🔱</span>
 </mat-toolbar>
 
 <mat-sidenav-container class="sidenav-container">
@@ -16,6 +16,26 @@
         <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
         <span matListItemTitle>{{ item.label }}</span>
       </a>
+
+      <!-- Ajustes (desplegable) -->
+      <a mat-list-item class="grupo-ajustes" [class.grupo-activo]="ajustesActivo && !ajustesAbierto"
+         (click)="ajustesAbierto = !ajustesAbierto" [attr.aria-expanded]="ajustesAbierto">
+        <mat-icon matListItemIcon>settings</mat-icon>
+        <span matListItemTitle>Ajustes</span>
+        <span matListItemMeta class="flecha-wrap">
+          <mat-icon class="flecha" [class.abierta]="ajustesAbierto">expand_more</mat-icon>
+        </span>
+      </a>
+      <div class="sub-menu" [class.abierto]="ajustesAbierto">
+        <a mat-list-item
+           *ngFor="let item of ajustesItems"
+           class="sub-item"
+           [routerLink]="item.route"
+           routerLinkActive="active-link">
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      </div>
     </mat-nav-list>
   </mat-sidenav>
 

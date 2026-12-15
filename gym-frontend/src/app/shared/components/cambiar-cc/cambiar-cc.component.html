@@ -1,0 +1,46 @@
+<div class="header">
+  <mat-icon>badge</mat-icon>
+  <h2>Cambiar CC del {{ data.tipo }}</h2>
+</div>
+
+<mat-dialog-content>
+
+  <div class="actual">
+    <span class="nombre">{{ data.nombre }}</span>
+    <span>CC actual: <strong>{{ data.ccActual }}</strong></span>
+  </div>
+
+  <div class="aviso">
+    <mat-icon>info</mat-icon>
+    <span>
+      Úselo para corregir una cédula mal digitada. Todas las <strong>facturas</strong> y
+      <strong>registros de acceso</strong> pasan a la nueva CC; la CC anterior deja de existir.
+    </span>
+  </div>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Nueva CC</mat-label>
+    <input matInput type="number" [formControl]="nuevaCc" autocomplete="off" cdkFocusInitial>
+    <mat-error *ngIf="nuevaCc.hasError('required')">La nueva CC es obligatoria</mat-error>
+    <mat-error *ngIf="nuevaCc.hasError('min')">Debe ser un número positivo</mat-error>
+    <mat-error *ngIf="nuevaCc.hasError('max')">Número demasiado grande</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Repita la nueva CC</mat-label>
+    <input matInput type="number" [formControl]="confirmacion" autocomplete="off" (keydown.enter)="guardar()">
+    <mat-hint *ngIf="confirmacion.value !== null && !coincide" class="hint-error">Las CC no coinciden</mat-hint>
+  </mat-form-field>
+
+  <p class="hint-error" *ngIf="igualALaActual">La nueva CC es igual a la actual</p>
+  <p class="error" *ngIf="error"><mat-icon>error</mat-icon> {{ error }}</p>
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancelar()">Cancelar</button>
+  <button mat-raised-button color="primary" [disabled]="!puedeGuardar" (click)="guardar()">
+    <mat-spinner *ngIf="guardando" diameter="18"></mat-spinner>
+    <span *ngIf="!guardando">Cambiar CC</span>
+  </button>
+</mat-dialog-actions>

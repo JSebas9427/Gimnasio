@@ -23,6 +23,7 @@ public class VendedorPerfilDTO {
     private String  apellido2;
     private String  nombreCompleto;
     private String  cargo;
+    private Boolean activo;
     private String  telefono;
     private String  correo;
 

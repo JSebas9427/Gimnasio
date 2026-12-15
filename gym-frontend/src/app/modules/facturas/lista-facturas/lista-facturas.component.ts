@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { FacturaService, FacturaDTO } from '../../../core/services/factura.service';
 import { FormFacturaComponent } from '../form-factura/form-factura.component';
 import { NavegacionService } from '../../../core/services/navegacion.service';
+import { EliminacionService } from '../../../core/services/eliminacion.service';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -54,6 +55,7 @@ export class ListaFacturasComponent implements OnInit, AfterViewInit  {
     private facturaService: FacturaService,
     private router: Router,
     private navegacion: NavegacionService,
+    private eliminacion: EliminacionService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar
   ) {}
@@ -137,6 +139,10 @@ ngAfterViewInit(): void {
       style: 'currency', currency: 'COP', minimumFractionDigits: 0
     }).format(valor || 0);
   }
+  eliminarFactura(factura: FacturaDTO): void {
+    this.eliminacion.eliminarFactura(factura).subscribe(ok => { if (ok) this.cargar(); });
+  }
+
   verFactura(factura: FacturaDTO): void {
     this.navegacion.detalleFactura(factura.idFactura);
   }

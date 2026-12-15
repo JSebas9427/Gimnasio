@@ -37,6 +37,10 @@
   </button>
 </div>
 
+<mat-slide-toggle class="toggle-inactivos" color="primary" [(ngModel)]="mostrarInactivos" (change)="cargar()">
+  Mostrar clientes desactivados
+</mat-slide-toggle>
+
 <!-- Spinner -->
 <div class="spinner-wrap" *ngIf="cargando">
   <mat-spinner diameter="40"></mat-spinner>
@@ -70,6 +74,7 @@
           <button class="nombre-link" (click)="verPerfil(c.cc)">
             {{ c.nombreCompleto }}
           </button>
+          <span class="chip-inactivo" *ngIf="c.activo === false">Desactivado</span>
         </td>
       </ng-container>
 
@@ -111,19 +116,22 @@
           <button mat-icon-button color="primary" matTooltip="Editar" (click)="abrirFormulario(c.cc)">
             <mat-icon>edit</mat-icon>
           </button>
-          <button mat-icon-button color="warn" matTooltip="Eliminar" (click)="eliminar(c)">
-            <mat-icon>delete</mat-icon>
+          <button mat-icon-button *ngIf="c.activo !== false" matTooltip="Desactivar (se oculta, conserva facturas)" (click)="desactivar(c)">
+            <mat-icon>person_off</mat-icon>
+          </button>
+          <button mat-icon-button *ngIf="c.activo === false" color="primary" matTooltip="Reactivar" (click)="reactivar(c)">
+            <mat-icon>person_add</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" matTooltip="Eliminar definitivamente" (click)="eliminarDefinitivo(c)">
+            <mat-icon>delete_forever</mat-icon>
           </button>
         </td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-      <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnas;" [class.fila-inactiva]="row.activo === false"></tr>
     </table>
-    <mat-paginator [pageSizeOptions]="[5, 25, 100]"
-               pageSize="10"
-               showFirstLastButtons>
-</mat-paginator>
+    <app-paginador clave="clientes"></app-paginador>
     <div class="empty" *ngIf="clientes.data.length === 0">
       <mat-icon>person_search</mat-icon>
       <span>No se encontraron clientes</span>

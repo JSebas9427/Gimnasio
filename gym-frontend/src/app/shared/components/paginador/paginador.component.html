@@ -1,0 +1,27 @@
+<div class="paginador">
+  <div class="tamano">
+    <span>Registros por página:</span>
+    <mat-select class="selector" [value]="pageSize" (selectionChange)="cambiarTamano($event.value)"
+                [disabled]="disabled" aria-label="Registros por página">
+      <mat-option *ngFor="let o of pageSizeOptions" [value]="o">{{ etiqueta(o) }}</mat-option>
+    </mat-select>
+  </div>
+
+  <span class="rango">{{ rango }}</span>
+
+  <div class="botones" *ngIf="mostrarNavegacion">
+    <button mat-icon-button (click)="firstPage()" [disabled]="_previousButtonsDisabled()" matTooltip="Primera página">
+      <mat-icon>first_page</mat-icon>
+    </button>
+    <button mat-icon-button (click)="previousPage()" [disabled]="_previousButtonsDisabled()" matTooltip="Anterior">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    <span class="pagina">Página {{ pageIndex + 1 }} de {{ getNumberOfPages() }}</span>
+    <button mat-icon-button (click)="nextPage()" [disabled]="_nextButtonsDisabled()" matTooltip="Siguiente">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+    <button mat-icon-button (click)="lastPage()" [disabled]="_nextButtonsDisabled()" matTooltip="Última página">
+      <mat-icon>last_page</mat-icon>
+    </button>
+  </div>
+</div>

@@ -30,6 +30,7 @@ export interface Vendedor {
   cargo?: string;
   telefono?: string;
   correo?: string;
+  activo?: boolean;   // false = desactivado (se oculta al facturar)
 }
 
 // ── Factura ───────────────────────────────────────────
@@ -61,4 +62,30 @@ export interface MetodoPago {
   nombre: string;
   descripcion?: string;
   activo: boolean;
+}
+
+// ── Eliminación definitiva / cambio de CC ─────────────
+export interface ImpactoEliminacion {
+  cc: number;
+  nombreCompleto: string;
+  tipoPersona: 'CLIENTE' | 'EMPLEADO';
+  facturas: number;
+  totalFacturado: number;
+  accesos: number;
+  clientesAfectados: number;   // solo empleados
+}
+
+export interface CambioCcResultado {
+  ccAnterior: number;
+  ccNueva: number;
+  facturasActualizadas: number;
+  accesosActualizados: number;
+}
+
+// ── Establecimiento (datos que van en la factura) ─────
+export interface Establecimiento {
+  nombre: string;
+  nit?: string | null;        // NIT / número de identificación
+  direccion?: string | null;
+  telefono?: string | null;
 }

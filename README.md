@@ -126,22 +126,32 @@ app**, puerto 8080 (`${location.hostname}:8080`). Así funciona tanto en el serv
 |---|---|---|
 | Dashboard | `/dashboard` | Ingresos del día/semana, clientes activos, vencimientos próximos, estado de membresías, cumpleaños del mes, **panel de ingreso** por cédula con apertura del torniquete y tabla de accesos del día (clic en CC o nombre → perfil). |
 | Reportes | `/reportes` | Ingresos por período, por tipo y por método de pago; gráfica por día; clientes nuevos; accesos. |
-| Planes | `/planes` | CRUD de planes (nombre, precio, duración en días). |
-| Clientes | `/clientes` | Lista con estado de membresía, búsqueda, registro simple o **registro completo** (cliente + primera mensualidad), desactivar/reactivar. |
-| Perfil de cliente | `/clientes/:cc` | Datos, estado de la membresía, historial de facturas con **ver/editar factura**, nueva factura. |
-| Empleados | `/vendedores` | CRUD de empleados/vendedores con búsqueda. |
-| Perfil de empleado | `/vendedores/:cc` | Totales vendidos por período (hoy, semana, mes, año) y sus facturas con **ver/editar**. |
-| Facturas | `/facturas` | Lista con búsqueda y filtro por mes/año, crear y editar. |
-| Factura detallada | `/facturas/:id` | Comprobante imprimible. **Se abre en una pestaña nueva al registrar una factura.** |
-| Métodos de pago | `/metodos-pago` | CRUD de métodos de pago, con activar/desactivar. |
+| Planes *(Ajustes)* | `/planes` | CRUD de planes (nombre, precio, duración en días). |
+| Clientes | `/clientes` | Lista con estado de membresía, búsqueda, registro simple o **registro completo** (cliente + primera mensualidad), desactivar/reactivar y **eliminar definitivamente**. |
+| Perfil de cliente | `/clientes/:cc` | Datos, estado de la membresía, historial de facturas con **ver/editar/eliminar factura**, nueva factura, **Cambiar CC** y **Eliminar definitivamente**. |
+| Empleados | `/vendedores` | CRUD de empleados con búsqueda, **desactivar/reactivar**, interruptor para ver desactivados y **eliminar definitivamente** (reasignando sus facturas). |
+| Perfil de empleado | `/vendedores/:cc` | Totales vendidos por período (hoy, semana, mes, año), sus facturas con **ver/editar/eliminar**, **Desactivar/Reactivar**, **Cambiar CC** y **Eliminar definitivamente**. |
+| Facturas | `/facturas` | Lista con búsqueda y filtro por mes/año; crear, editar y **eliminar**. |
+| Factura detallada | `/facturas/:id` | Comprobante imprimible, con editar y eliminar. **Se abre en una pestaña nueva al registrar una factura.** |
+| Métodos de pago *(Ajustes)* | `/metodos-pago` | CRUD de métodos de pago, con activar/desactivar. |
+| Establecimiento *(Ajustes)* | `/establecimiento` | Nombre, **NIT / número de identificación**, dirección y teléfono del gimnasio que salen en el encabezado de cada factura. Con vista previa. |
 
 Comportamientos de la interfaz:
+
+- **Menú lateral:** las secciones de uso diario van arriba. Al final está el grupo
+  desplegable **Ajustes** (Planes, Métodos de pago y Establecimiento), que se abre solo si
+  la pantalla actual es una de ellas.
 
 - **Todo enlace a un perfil (cliente o empleado) abre una pestaña nueva**, desde listas,
   facturas, dashboard, reportes y perfiles. Lo centraliza `NavegacionService`
   (`core/services/navegacion.service.ts`), que respeta el `base href`.
 - Al registrar una factura, la pestaña se reserva en el momento del clic y luego se
   dirige a la factura creada; así el navegador no la bloquea como ventana emergente.
+- **Paginación**: las tablas de clientes, empleados, facturas y accesos (dashboard y
+  reportes) usan el paginador propio `app-paginador`, con opciones **10 / 20 / 50 / Todos**.
+  La opción elegida se recuerda por tabla en el navegador. Extiende `MatPaginator`, así
+  que se conecta igual a un `MatTableDataSource`
+  (`shared/components/paginador/`).
 - **Todos los campos de fecha usan calendario** (`mat-datepicker`) en español, formato
   `dd/mm/aaaa` y semana desde el lunes. También aceptan la fecha escrita a mano
   (`29/09/2026`, `29-9-26`…). Ver `core/utils/es-date-adapter.ts`.
@@ -207,8 +217,63 @@ Se calcula con la última mensualidad (la de `fechaFin` más reciente):
 
 ### Clientes
 
-- Eliminar un cliente **no lo borra**: lo desactiva (`activo = 0`), deja de salir en
-  listas y búsquedas y se le niega el acceso. Se reactiva desde su perfil.
+- **Desactivar** (ícono `person_off` en la lista o botón en el perfil) **no borra** al
+  cliente: lo marca con `activo = 0`, deja de salir en listas y búsquedas y se le niega el
+  acceso. Sus facturas se conservan.
+- **Reactivar** solo aparece cuando el cliente está desactivado (igual que con los
+  empleados): en su perfil, con la etiqueta gris "Desactivado", o en la lista activando el
+  interruptor **Mostrar clientes desactivados**.
+
+### Empleados: desactivar (acción normal)
+
+Cuando un empleado deja de trabajar en el gimnasio, se **desactiva** (botón `person_off`
+en la lista o "Desactivar" en su perfil). No se borra nada y se puede **reactivar**:
+
+- No aparece en la lista (salvo con el interruptor *Mostrar empleados desactivados*) ni
+  en los selectores de vendedor al crear facturas.
+- El backend rechaza facturas nuevas a su nombre.
+- El panel de ingreso le **niega el acceso** ("Empleado desactivado en el sistema").
+- **Sus facturas se conservan** con su nombre. Una factura vieja se puede editar y
+  conservar su vendedor desactivado, pero no se puede pasar a otro empleado desactivado.
+
+Columna `vendedor.activo`: `NULL` (empleados creados antes de existir la columna) cuenta
+como activo, así que al actualizar nadie queda desactivado.
+
+### Corrección de registros: cambiar CC y eliminación definitiva
+
+Pensado para corregir clientes o empleados creados con una CC equivocada, sin dejar
+registros "fantasma". Está en la **zona "Corrección de registro"** de cada perfil, y la
+eliminación definitiva también en las listas (ícono `delete_forever`).
+
+**Cambiar CC.** Como la CC es la llave primaria, el sistema crea el registro con la nueva
+CC, le pasa **todas las facturas y registros de acceso** y borra el registro anterior,
+todo en una sola transacción: si algo falla, no cambia nada. Se pide escribir la nueva CC
+dos veces. Se rechaza si ya existe otra persona del mismo tipo con esa CC.
+
+**Eliminación definitiva (borrado físico).** Solo para registros creados por error. No se
+puede deshacer:
+
+| | Cliente | Empleado |
+|---|---|---|
+| El registro de la persona | Se borra | Se borra |
+| Facturas (y sus detalles) | Se borran todas las del cliente (cascada) | **Nunca se borran**: si tiene, es obligatorio elegir a qué empleado **activo** se pasan |
+| Registros de acceso | Se borran los suyos como CLIENTE | Se borran los suyos como EMPLEADO |
+
+Antes de borrar se muestra una **advertencia roja** con lo que implica (facturas, total,
+accesos). El botón solo se habilita al **escribir exactamente la CC** y, en empleados con
+facturas, al **elegir el empleado que las recibe**. Si no hay otro empleado activo, no
+deja eliminar y sugiere desactivar.
+
+> Para un empleado que ya no trabaja aquí, use **Desactivar**. Para una cédula mal
+> digitada, use **Cambiar CC**. Eliminar definitivamente es para registros que nunca
+> debieron existir.
+
+### Eliminar facturas
+
+Desde la lista de facturas, los perfiles y la factura detallada. También muestra la
+advertencia roja y exige escribir el número de la factura. Se borran la factura y su
+detalle, el valor deja de contar en reportes y, si era la última mensualidad del cliente,
+cambia el estado de su membresía.
 
 ### Métodos de pago
 
@@ -248,6 +313,7 @@ acceso      (id_acceso, cc, tipo_persona, estado_acceso, fecha/hora)
 | `factura` | `id_factura`, `tipo` (MENSUALIDAD/DIARIO), `cliente_cc`, `plan_id`, `cc_vendedor`, `nombre_persona`, `metodo_pago`, `fecha_factura`, `fecha_inicio`, `fecha_fin` |
 | `detalle_factura` | `id_detalle_factura`, `id_factura`, `descripcion`, `valor_esperado`, `valor_pagado` |
 | `metodo_pago` | `id_metodo_pago`, `nombre`, `descripcion`, `activo` |
+| `establecimiento` | `id` (siempre 1), `nombre`, `nit`, `direccion`, `telefono` |
 | `acceso` | `id_acceso`, `cc`, `tipo_persona`, `nombre`, `estado_acceso`, `motivo_denegacion`, `metodo`, `fecha_acceso`, `hora_acceso` |
 
 ---
@@ -276,6 +342,9 @@ campo) y 500 para el resto (con stacktrace en el log).
 ```
 core/models/      Interfaces TypeScript (Plan, Cliente, Vendedor, Factura, MetodoPago)
 core/services/    Un servicio HTTP por recurso + NavegacionService (pestañas nuevas)
+                  + EliminacionService (advertencias, eliminaciones y cambio de CC)
+shared/components/ confirmar-eliminacion (advertencia roja), cambiar-cc y paginador
+                   (standalone)
 core/utils/       fechas.ts (Date ↔ 'yyyy-MM-dd' en hora local), es-date-adapter.ts
 modules/          Un módulo lazy por sección: dashboard, reportes, planes, clientes,
                   vendedores, facturas, metodos-pago

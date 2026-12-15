@@ -19,6 +19,9 @@
     <div class="perfil-info">
       <h2>{{ perfil.nombre1 }} {{ perfil.nombre2 }} {{ perfil.apellido1 }} {{ perfil.apellido2 }}</h2>
       <span class="cc-label">CC {{ perfil.cc }}</span>
+      <span class="badge-desactivado" *ngIf="perfil.activo === false">
+        <mat-icon>person_off</mat-icon> Desactivado — no puede facturar ni ingresar
+      </span>
       <span class="cargo-label" *ngIf="perfil.cargo">
         <mat-icon>work</mat-icon> {{ perfil.cargo }}
       </span>
@@ -34,7 +37,26 @@
               matTooltip="Editar datos del vendedor">
         <mat-icon>edit</mat-icon> Editar perfil
       </button>
+      <button mat-stroked-button *ngIf="perfil.activo !== false" (click)="desactivar()"
+              matTooltip="Ya no trabaja aquí: conserva sus facturas y se puede reactivar">
+        <mat-icon>person_off</mat-icon> Desactivar
+      </button>
+      <button mat-raised-button color="primary" *ngIf="perfil.activo === false" (click)="reactivar()">
+        <mat-icon>person_add</mat-icon> Reactivar
+      </button>
     </div>
+  </div>
+
+  <!-- Zona de corrección / peligro -->
+  <div class="zona-peligro">
+    <span class="zona-titulo"><mat-icon>build</mat-icon> Corrección de registro</span>
+    <button mat-stroked-button (click)="cambiarCc()" matTooltip="Corregir una cédula mal digitada">
+      <mat-icon>badge</mat-icon> Cambiar CC
+    </button>
+    <button mat-flat-button class="btn-peligro" (click)="eliminarDefinitivo()"
+            matTooltip="Para registros creados por error. Sus facturas se pasan a otro empleado. No se puede deshacer">
+      <mat-icon>delete_forever</mat-icon> Eliminar definitivamente
+    </button>
   </div>
 
   <!-- Selector de período -->
@@ -166,6 +188,9 @@
             </button>
             <button mat-icon-button color="primary" matTooltip="Editar factura" (click)="editarFactura(f)">
               <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" matTooltip="Eliminar factura" (click)="eliminarFactura(f)">
+              <mat-icon>delete</mat-icon>
             </button>
           </td>
         </ng-container>

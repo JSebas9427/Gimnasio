@@ -25,6 +25,7 @@ public class ClientePerfilDTO {
     private String  telefono;
     private String  correo;
     private LocalDateTime fechaRegistro;
+    private Boolean       activo;        // false = desactivado (oculto en listas, acceso negado)
 
     // ── Estado de membresía ───────────────────────────────────────────────
     private String     estado;        // ACTIVO | AGOTADO | SIN_PLAN

@@ -5,6 +5,7 @@
     <mat-label>Cédula (CC)</mat-label>
     <input matInput type="number" formControlName="cc">
     <mat-error *ngIf="form.get('cc')?.hasError('required')">La CC es obligatoria</mat-error>
+    <mat-hint *ngIf="esEdicion">Para corregir la CC use «Cambiar CC» en el perfil</mat-hint>
   </mat-form-field>
 
   <div class="two-col">

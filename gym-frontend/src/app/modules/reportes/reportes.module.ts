@@ -1,3 +1,4 @@
+import { PaginadorComponent } from '../../shared/components/paginador/paginador.component';
 import { NgModule, LOCALE_ID } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -25,6 +26,7 @@ registerLocaleData(localeEs);
 @NgModule({
   declarations: [ReportesComponent],
   imports: [
+    PaginadorComponent,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

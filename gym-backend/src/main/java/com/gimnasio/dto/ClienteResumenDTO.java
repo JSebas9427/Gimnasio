@@ -22,6 +22,7 @@ public class ClienteResumenDTO {
     private String  telefono;
     private String  correo;
     private LocalDateTime fechaRegistro;
+    private Boolean       activo;        // false = desactivado
 
     // Estado calculado
     private String    estado;         // ACTIVO | AGOTADO | SIN_PLAN

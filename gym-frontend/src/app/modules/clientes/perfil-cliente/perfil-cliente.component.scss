@@ -120,3 +120,16 @@
   mat-icon { font-size: 48px; height: 48px; width: 48px; }
   span { font-size: 0.95rem; }
 }
+.badge-desactivado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: #eeeeee;
+  color: #616161;
+  font-size: 0.8rem;
+  font-weight: 500;
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}

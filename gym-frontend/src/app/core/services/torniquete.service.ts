@@ -43,11 +43,11 @@ export class TorniqueteService {
     );
   }
 
-  registrarAcceso(cc: number, permitido: boolean): Observable<ResultadoApertura> {
+  registrarAcceso(cc: number, permitido: boolean, motivo?: string | null): Observable<ResultadoApertura> {
     if (!permitido) {
       return of<ResultadoApertura>({
         exito:   false,
-        mensaje: 'Acceso denegado — membresía vencida o sin plan'
+        mensaje: `Acceso denegado — ${motivo || 'membresía vencida o sin plan'}`
       });
     }
     return this.abrirTorniquete();

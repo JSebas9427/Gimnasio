@@ -6,6 +6,7 @@ import { VendedorService, VendedorPerfilDTO, PeriodoVendedor } from '../../../co
 import { FormVendedorComponent } from '../form-vendedor/form-vendedor.component';
 import { FormFacturaComponent } from '../../facturas/form-factura/form-factura.component';
 import { NavegacionService } from '../../../core/services/navegacion.service';
+import { EliminacionService } from '../../../core/services/eliminacion.service';
 
 @Component({
   selector: 'app-perfil-vendedor',
@@ -36,7 +37,8 @@ export class PerfilVendedorComponent implements OnInit {
     private vendedorService: VendedorService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
-    public navegacion: NavegacionService
+    public navegacion: NavegacionService,
+    private eliminacion: EliminacionService
   ) {}
 
   ngOnInit(): void {
@@ -62,6 +64,37 @@ export class PerfilVendedorComponent implements OnInit {
 
   volver(): void {
     this.router.navigate(['/vendedores']);
+  }
+
+  eliminarFactura(factura: any): void {
+    this.eliminacion.eliminarFactura(factura).subscribe(ok => { if (ok) this.cargar(); });
+  }
+
+  cambiarCc(): void {
+    if (!this.perfil) return;
+    this.eliminacion.cambiarCcVendedor(this.cc, this.perfil.nombreCompleto).subscribe(r => {
+      if (!r) return;
+      // Misma ruta con otro parámetro: Angular reutiliza el componente, así que se recarga a mano
+      this.cc = r.ccNueva;
+      this.router.navigate(['/vendedores', r.ccNueva], { replaceUrl: true });
+      this.cargar();
+    });
+  }
+
+  desactivar(): void {
+    if (!this.perfil) return;
+    this.eliminacion.desactivarVendedor(this.perfil).subscribe(ok => { if (ok) this.cargar(); });
+  }
+
+  reactivar(): void {
+    if (!this.perfil) return;
+    this.eliminacion.reactivarVendedor(this.perfil).subscribe(ok => { if (ok) this.cargar(); });
+  }
+
+  eliminarDefinitivo(): void {
+    this.eliminacion.eliminarVendedorDefinitivo(this.cc).subscribe(ok => {
+      if (ok) this.router.navigate(['/vendedores'], { replaceUrl: true });
+    });
   }
 
   editarVendedor(): void {

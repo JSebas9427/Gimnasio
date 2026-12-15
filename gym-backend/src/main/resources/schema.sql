@@ -112,3 +112,17 @@ CREATE TABLE IF NOT EXISTS metodo_pago (
     PRIMARY KEY (id_metodo_pago),
     UNIQUE KEY uk_metodo_pago_nombre (nombre)
 );
+
+-- =============================================
+-- TABLA: establecimiento
+-- (un único registro, id = 1; datos que se imprimen en la factura.
+--  Hibernate la crea sola y el backend la llena con "Ethos Gym" la primera vez)
+-- =============================================
+CREATE TABLE IF NOT EXISTS establecimiento (
+    id         INT(11)      NOT NULL,
+    nombre     VARCHAR(60)  NOT NULL,
+    nit        VARCHAR(30)  NULL,
+    direccion  VARCHAR(100) NULL,
+    telefono   VARCHAR(20)  NULL,
+    PRIMARY KEY (id)
+);

@@ -64,7 +64,7 @@ export class FormFacturaComponent implements OnInit {
 
     forkJoin({
       planes:      this.planService.getAll(),
-      vendedores:  this.vendedorService.getAll(),
+      vendedores:  this.vendedorService.getAll(true),   // solo activos
       metodosPago: this.metodoPagoService.getActivos(),
     }).subscribe({
       next: ({ planes, vendedores, metodosPago }) => {
@@ -171,6 +171,11 @@ export class FormFacturaComponent implements OnInit {
     // Si la factura usa un método que ya fue desactivado, se mantiene como opción
     if (f.metodoPago && !this.metodosPago.includes(f.metodoPago)) {
       this.metodosPago = [...this.metodosPago, f.metodoPago];
+    }
+    // Igual con el vendedor: una factura vieja puede ser de un empleado ya desactivado
+    if (f.vendedor && !this.vendedores.some(v => v.cc === f.vendedor.cc)) {
+      this.vendedores = [...this.vendedores,
+        { cc: f.vendedor.cc, nombre1: f.vendedor.nombre1, apellido1: f.vendedor.apellido1, activo: false }];
     }
 
     this.form.patchValue({

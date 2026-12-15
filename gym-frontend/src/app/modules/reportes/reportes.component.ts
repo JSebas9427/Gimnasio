@@ -1,4 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { MatTableDataSource } from '@angular/material/table';
+import { MatPaginator } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   ReporteService, ReporteResumenDTO, ReporteIngresoDTO,
@@ -34,7 +36,11 @@ export class ReportesComponent implements OnInit {
   ingresos:       ReporteIngresoDTO[]      = [];
   ingresosPorDia: ReporteIngresoDiaDTO[]   = [];
   clientesNuevos: ReporteClienteNuevoDTO[] = [];
-  accesos:        AccesoDTO[]              = [];
+  // Tabla de accesos paginada: "accesos" sigue usándose como arreglo en el resto del código
+  accesosDS = new MatTableDataSource<AccesoDTO>([]);
+  get accesos(): AccesoDTO[] { return this.accesosDS.data; }
+  set accesos(v: AccesoDTO[]) { this.accesosDS.data = v; }
+  @ViewChild(MatPaginator) set paginadorAccesos(p: MatPaginator | undefined) { this.accesosDS.paginator = p ?? null; }
 
   cargando = false;
 
@@ -127,12 +133,23 @@ export class ReportesComponent implements OnInit {
     this.cargarTodo();
   }
 
+  // mes: 1 = Enero … 12 = Diciembre; 0 = todo el año.
+  // Ojo: en Date los meses van de 0 a 11, por eso se resta 1.
   seleccionarMes(mes: number): void {
     this.mesSeleccionado = mes;
     const hoy = new Date();
-    this.fechaInicioDate = new Date(this.anioActual, mes, 1);
-    const esActual = mes === hoy.getMonth() && this.anioActual === hoy.getFullYear();
-    this.fechaFinDate = esActual ? new Date(hoy) : new Date(this.anioActual, mes + 1, 0);
+    const anio = this.anioActual;
+
+    if (mes === 0) {
+      this.fechaInicioDate = new Date(anio, 0, 1);
+      this.fechaFinDate = anio === hoy.getFullYear() ? new Date(hoy) : new Date(anio, 11, 31);
+    } else {
+      const indice = mes - 1;
+      this.fechaInicioDate = new Date(anio, indice, 1);
+      const esActual = indice === hoy.getMonth() && anio === hoy.getFullYear();
+      // día 0 del mes siguiente = último día de este mes (28/29/30/31)
+      this.fechaFinDate = esActual ? new Date(hoy) : new Date(anio, indice + 1, 0);
+    }
     this.cargarTodo();
   }
 }

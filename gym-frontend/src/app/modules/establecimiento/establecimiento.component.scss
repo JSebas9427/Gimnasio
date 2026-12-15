@@ -1,0 +1,63 @@
+.page-header {
+  margin-bottom: 16px;
+  h2 { margin: 0; font-size: 1.5rem; }
+}
+
+.spinner-wrap { display: flex; justify-content: center; padding: 32px; }
+
+.contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .contenido { grid-template-columns: 1fr; }
+}
+
+.full-width { width: 100%; margin-bottom: 4px; }
+
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 16px;
+  color: #666;
+  font-size: 0.9rem;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+.acciones { display: flex; justify-content: flex-end; }
+
+.vista-previa {
+  .vista-titulo {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+  }
+}
+
+// Imita el encabezado de la factura detallada
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+  border-bottom: 2px solid #3f51b5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+
+  .nombre { font-size: 1.5rem; font-weight: 700; color: #3f51b5; }
+  .dato   { color: #666; font-size: 0.9rem; }
+
+  .numero { display: flex; flex-direction: column; align-items: flex-end; }
+  .numero-label { font-size: 0.8rem; text-transform: uppercase; color: #777; letter-spacing: 1px; }
+  .numero-valor { font-size: 1.5rem; font-weight: 700; }
+}

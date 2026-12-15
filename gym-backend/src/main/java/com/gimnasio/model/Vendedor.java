@@ -46,4 +46,21 @@ public class Vendedor {
     @Size(max = 50)                         // ← ajustado a 50
     @Column(name = "correo", length = 50)   // ← ajustado a 50
     private String correo;
+
+    // false = desactivado (ya no trabaja aquí): se oculta al facturar y se le niega el acceso,
+    // pero sus facturas se conservan. Nullable a propósito: al agregar la columna, los
+    // empleados existentes quedan en NULL, que se interpreta como activo.
+    @Column(name = "activo")
+    private Boolean activo;
+
+    @PrePersist
+    public void prePersist() {
+        if (this.activo == null) this.activo = true;
+    }
+
+    // NULL (empleados anteriores a la columna) cuenta como activo.
+    // JPA usa acceso por campo, así que este getter solo afecta al código y al JSON.
+    public Boolean getActivo() {
+        return !Boolean.FALSE.equals(activo);
+    }
 }

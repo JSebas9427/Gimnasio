@@ -1,3 +1,4 @@
+import { PaginadorComponent } from '../../shared/components/paginador/paginador.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -27,6 +28,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 @NgModule({
   declarations: [ListaFacturasComponent, FormFacturaComponent, DetalleFacturaComponent],
   imports: [
+    PaginadorComponent,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

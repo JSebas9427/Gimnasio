@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Vendedor } from '../models/models';
+import { Vendedor, ImpactoEliminacion, CambioCcResultado } from '../models/models';
 
 export interface VendedorPerfilDTO {
   cc: number;
@@ -12,6 +12,7 @@ export interface VendedorPerfilDTO {
   apellido2: string;
   nombreCompleto: string;
   cargo: string;
+  activo: boolean;
   telefono: string;
   correo: string;
   totalFacturas: number;
@@ -29,12 +30,14 @@ export class VendedorService {
 
   constructor(private http: HttpClient) {}
 
-  getAll(): Observable<Vendedor[]> {
-    return this.http.get<Vendedor[]>(this.url);
+  // soloActivos=true para los selectores de vendedor al facturar
+  getAll(soloActivos = false): Observable<Vendedor[]> {
+    return this.http.get<Vendedor[]>(this.url, { params: new HttpParams().set('soloActivos', soloActivos) });
   }
 
-  buscar(q: string): Observable<Vendedor[]> {
-    const params = q ? new HttpParams().set('q', q) : new HttpParams();
+  buscar(q: string, incluirInactivos = false): Observable<Vendedor[]> {
+    let params = new HttpParams().set('incluirInactivos', incluirInactivos);
+    if (q) params = params.set('q', q);
     return this.http.get<Vendedor[]>(`${this.url}/buscar`, { params });
   }
 
@@ -55,7 +58,29 @@ export class VendedorService {
     return this.http.put<Vendedor>(`${this.url}/${cc}`, vendedor);
   }
 
-  delete(cc: number): Observable<void> {
+  // Desactivar: no borra nada, sus facturas se conservan
+  desactivar(cc: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${cc}`);
+  }
+
+  reactivar(cc: number): Observable<void> {
+    return this.http.patch<void>(`${this.url}/${cc}/reactivar`, {});
+  }
+
+  // ── Eliminación FÍSICA (empleado + accesos). Sus facturas no se borran:
+  //    si tiene, se pasan al empleado reasignarA (obligatorio en ese caso) ──
+  getImpactoEliminacion(cc: number): Observable<ImpactoEliminacion> {
+    return this.http.get<ImpactoEliminacion>(`${this.url}/${cc}/impacto-eliminacion`);
+  }
+
+  eliminarDefinitivo(cc: number, reasignarA?: number | null): Observable<{ facturasReasignadas: number }> {
+    let params = new HttpParams();
+    if (reasignarA) params = params.set('reasignarA', reasignarA);
+    return this.http.delete<{ facturasReasignadas: number }>(`${this.url}/${cc}/definitivo`, { params });
+  }
+
+  // Corrige una CC mal digitada (mueve facturas y accesos a la nueva CC)
+  cambiarCc(cc: number, nuevaCc: number): Observable<CambioCcResultado> {
+    return this.http.patch<CambioCcResultado>(`${this.url}/${cc}/cc`, { nuevaCc });
   }
 }

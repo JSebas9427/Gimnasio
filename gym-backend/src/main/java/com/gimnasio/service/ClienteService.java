@@ -1,5 +1,9 @@
 package com.gimnasio.service;
 
+import com.gimnasio.dto.CambioCcResultadoDTO;
+import com.gimnasio.dto.ImpactoEliminacionDTO;
+import com.gimnasio.repository.AccesoRepository;
+import lombok.extern.slf4j.Slf4j;
 import com.gimnasio.dto.ClientePerfilDTO;
 import com.gimnasio.dto.ClienteResumenDTO;
 import com.gimnasio.dto.FacturaResponseDTO;
@@ -21,6 +25,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -28,6 +33,7 @@ public class ClienteService {
 
     private final ClienteRepository clienteRepository;
     private final FacturaRepository  facturaRepository;
+    private final AccesoRepository   accesoRepository;
 
     // ── CRUD base ─────────────────────────────────────────────────────────
 
@@ -66,6 +72,74 @@ public class ClienteService {
         cliente.setActivo(0);
         clienteRepository.save(cliente);
     }
+    // ── Eliminación definitiva (física, en cascada) ───────────────────────
+
+    @Transactional(readOnly = true)
+    public ImpactoEliminacionDTO getImpactoEliminacion(Integer cc) {
+        Cliente c = findById(cc);
+        return ImpactoEliminacionDTO.builder()
+                .cc(cc)
+                .nombreCompleto(nombreCompleto(c))
+                .tipoPersona("CLIENTE")
+                .facturas(facturaRepository.countByCliente_Cc(cc))
+                .totalFacturado(facturaRepository.sumPagadoByCliente(cc))
+                .accesos(accesoRepository.countByCcAndTipoPersona(cc, "CLIENTE"))
+                .build();
+    }
+
+    // Borra el cliente, todas sus facturas (con sus detalles) y sus registros de acceso.
+    // Pensado para corregir clientes creados por error; no se puede deshacer.
+    public void eliminarDefinitivo(Integer cc) {
+        Cliente cliente = findById(cc);
+        List<Factura> facturas = facturaRepository.findByCliente_Cc(cc);
+        facturaRepository.deleteAll(facturas);          // cascade → detalle_factura
+        int accesos = accesoRepository.eliminarDePersona(cc, "CLIENTE");
+        clienteRepository.deleteById(cliente.getCc());
+        log.warn("Cliente CC {} eliminado definitivamente ({} facturas, {} accesos)", cc, facturas.size(), accesos);
+    }
+
+    // ── Cambio de CC ──────────────────────────────────────────────────────
+    // La CC es la llave primaria, así que no se puede editar en sitio: se crea el
+    // cliente con la nueva CC, se le pasan las facturas y accesos, y se borra el anterior.
+    public CambioCcResultadoDTO cambiarCc(Integer ccAnterior, Integer ccNueva) {
+        Cliente anterior = findById(ccAnterior);
+        if (ccAnterior.equals(ccNueva))
+            throw new IllegalArgumentException("La nueva CC es igual a la actual");
+        if (clienteRepository.existsById(ccNueva))
+            throw new IllegalArgumentException("Ya existe un cliente con la CC " + ccNueva);
+
+        Cliente nuevo = Cliente.builder()
+                .cc(ccNueva)
+                .nombre1(anterior.getNombre1()).nombre2(anterior.getNombre2())
+                .apellido1(anterior.getApellido1()).apellido2(anterior.getApellido2())
+                .fechaRegistro(anterior.getFechaRegistro())
+                .fechaNacimiento(anterior.getFechaNacimiento())
+                .telefono(anterior.getTelefono()).correo(anterior.getCorreo())
+                .activo(anterior.getActivo())
+                .build();
+        nuevo = clienteRepository.saveAndFlush(nuevo);
+
+        int facturas = facturaRepository.reasignarCliente(ccAnterior, nuevo);
+        int accesos  = accesoRepository.cambiarCc(ccAnterior, ccNueva, "CLIENTE");
+        clienteRepository.deleteById(ccAnterior);
+
+        log.warn("Cliente CC {} → {} ({} facturas, {} accesos)", ccAnterior, ccNueva, facturas, accesos);
+        return CambioCcResultadoDTO.builder()
+                .ccAnterior(ccAnterior).ccNueva(ccNueva)
+                .facturasActualizadas(facturas).accesosActualizados(accesos)
+                .build();
+    }
+
+    // activo NULL (registros antiguos) cuenta como activo
+    private boolean estaActivo(Cliente c) {
+        return c.getActivo() == null || c.getActivo() == 1;
+    }
+
+    private String nombreCompleto(Cliente c) {
+        return String.join(" ", java.util.stream.Stream.of(c.getNombre1(), c.getNombre2(), c.getApellido1(), c.getApellido2())
+                .filter(s -> s != null && !s.isBlank()).toList());
+    }
+
     public void reactivar(Integer cc) {
         Cliente cliente = clienteRepository.findById(cc)
                 .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado con CC: " + cc));
@@ -85,10 +159,10 @@ public class ClienteService {
     // ── Búsqueda + filtro por estado ──────────────────────────────────────
 
     @Transactional(readOnly = true)
-    public List<ClienteResumenDTO> buscar(String q, String estado) {
+    public List<ClienteResumenDTO> buscar(String q, String estado, boolean incluirInactivos) {
         // Nombre + apellido, nombre, apellido o cédula, en cualquier orden (ver BusquedaSpecs)
         List<Cliente> clientes = clienteRepository.findAll(
-                BusquedaSpecs.clientes(q), Sort.by("apellido1", "nombre1"));
+                BusquedaSpecs.clientes(q, incluirInactivos), Sort.by("apellido1", "nombre1"));
 
         return clientes.stream()
                 .map(this::toResumen)
@@ -133,6 +207,7 @@ public class ClienteService {
                 .telefono(cliente.getTelefono())
                 .correo(cliente.getCorreo())
                 .fechaRegistro(cliente.getFechaRegistro())
+                .activo(estaActivo(cliente))
                 .estado(estado)
                 .ultimaFechaFin(ultimaFechaFin)
                 .ultimoPlan(ultimoPlan)
@@ -160,6 +235,7 @@ public class ClienteService {
                 .telefono(c.getTelefono())
                 .correo(c.getCorreo())
                 .fechaRegistro(c.getFechaRegistro())
+                .activo(estaActivo(c))
                 .estado(calcularEstado(ultima))
                 .ultimaFechaFin(fechaFin)
                 .ultimoPlan(plan)

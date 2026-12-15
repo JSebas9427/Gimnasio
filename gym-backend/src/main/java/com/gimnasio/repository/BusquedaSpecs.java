@@ -37,22 +37,28 @@ public final class BusquedaSpecs {
                 .toList();
     }
 
-    // ── Clientes (solo activos) ───────────────────────────────────────────
-    public static Specification<Cliente> clientes(String q) {
-        Specification<Cliente> activos = (root, query, cb) -> cb.or(
-                cb.isNull(root.get("activo")), cb.equal(root.get("activo"), 1));
-        return activos.and(porPalabras(q, (root, cb) -> List.of(
+    // ── Clientes ──────────────────────────────────────────────────────────
+    // incluirInactivos=false → solo activos (activo NULL cuenta como activo)
+    public static Specification<Cliente> clientes(String q, boolean incluirInactivos) {
+        Specification<Cliente> estado = incluirInactivos
+                ? (root, query, cb) -> cb.conjunction()
+                : (root, query, cb) -> cb.or(cb.isNull(root.get("activo")), cb.equal(root.get("activo"), 1));
+        return estado.and(porPalabras(q, (root, cb) -> List.of(
                 texto(cb, root.get("cc")),
                 root.get("nombre1"), root.get("nombre2"),
                 root.get("apellido1"), root.get("apellido2"))));
     }
 
     // ── Vendedores / empleados ────────────────────────────────────────────
-    public static Specification<Vendedor> vendedores(String q) {
-        return porPalabras(q, (root, cb) -> List.of(
+    // incluirInactivos=false → solo activos (activo NULL cuenta como activo)
+    public static Specification<Vendedor> vendedores(String q, boolean incluirInactivos) {
+        Specification<Vendedor> estado = incluirInactivos
+                ? (root, query, cb) -> cb.conjunction()
+                : (root, query, cb) -> cb.or(cb.isNull(root.get("activo")), cb.isTrue(root.get("activo")));
+        return estado.and(porPalabras(q, (root, cb) -> List.of(
                 texto(cb, root.get("cc")),
                 root.get("nombre1"), root.get("nombre2"),
-                root.get("apellido1"), root.get("apellido2")));
+                root.get("apellido1"), root.get("apellido2"))));
     }
 
     // ── Facturas: # factura, cliente (CC/nombre), vendedor (CC/nombre) o

@@ -1,3 +1,4 @@
+import { PaginadorComponent } from '../../shared/components/paginador/paginador.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -18,6 +19,7 @@ import { MatTooltipModule }         from '@angular/material/tooltip';
 import { MatDividerModule }         from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonToggleModule }    from '@angular/material/button-toggle';
+import { MatSlideToggleModule }     from '@angular/material/slide-toggle';
 
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSortModule }      from '@angular/material/sort';
@@ -29,6 +31,7 @@ import { MatSortModule }      from '@angular/material/sort';
     PerfilVendedorComponent
   ],
   imports: [
+    PaginadorComponent,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -45,6 +48,7 @@ import { MatSortModule }      from '@angular/material/sort';
     MatDividerModule,
     MatProgressSpinnerModule,
     MatButtonToggleModule,
+    MatSlideToggleModule,
     MatPaginatorModule,
     MatSortModule,
   ]

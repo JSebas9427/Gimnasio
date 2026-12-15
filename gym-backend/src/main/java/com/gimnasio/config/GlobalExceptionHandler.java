@@ -49,6 +49,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(body);
     }
 
+    // JSON mal formado o valor fuera de rango (p. ej. una CC demasiado grande) → 400
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> handleNotReadable(
+            org.springframework.http.converter.HttpMessageNotReadableException ex) {
+        log.warn("Petición con datos inválidos: {}", ex.getMostSpecificCause().getMessage());
+        return buildResponse(HttpStatus.BAD_REQUEST, "Datos inválidos: revise el formato y que los números no sean demasiado grandes");
+    }
+
     // Ruta inexistente → 404 (antes caía en el handler general y salía como 500)
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<Map<String, Object>> handleNoResource(NoResourceFoundException ex) {

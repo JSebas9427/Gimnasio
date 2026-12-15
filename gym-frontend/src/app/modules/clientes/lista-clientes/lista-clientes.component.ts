@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavegacionService } from '../../../core/services/navegacion.service';
+import { EliminacionService } from '../../../core/services/eliminacion.service';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
@@ -28,6 +29,7 @@ clientes = new MatTableDataSource<ClienteResumenDTO>([]);
 
   // Buscador
   terminoBusqueda = '';
+  mostrarInactivos = false;   // por defecto solo clientes activos
   private busqueda$ = new Subject<string>();
 
   // Filtro estado
@@ -45,6 +47,7 @@ clientes = new MatTableDataSource<ClienteResumenDTO>([]);
     private clienteService: ClienteService,
     private router: Router,
     private navegacion: NavegacionService,
+    private eliminacion: EliminacionService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar
   ) {}
@@ -65,7 +68,7 @@ clientes = new MatTableDataSource<ClienteResumenDTO>([]);
 
 cargar(): void {
   this.cargando = true;
-  this.clienteService.buscar(this.terminoBusqueda, this.estadoSeleccionado).subscribe({
+  this.clienteService.buscar(this.terminoBusqueda, this.estadoSeleccionado, this.mostrarInactivos).subscribe({
     next: d => {
       this.clientes.data = d;
       this.cargando = false;
@@ -108,19 +111,18 @@ cargar(): void {
     }
   }
 
- eliminar(cliente: ClienteResumenDTO): void {
-  if (!confirm(`¿Desactivar a ${cliente.nombreCompleto}? El cliente no aparecerá en las listas pero sus facturas se conservarán.`)) return;
-  this.clienteService.delete(cliente.cc).subscribe({
-    next: () => {
-      this.snackBar.open(`${cliente.nombreCompleto} fue desactivado`, 'Cerrar', { duration: 3000 });
-      this.cargar();
-    },
-    error: (e) => {
-      const msg = e.error?.mensaje ?? 'Error al desactivar el cliente';
-      this.snackBar.open(msg, 'Cerrar', { duration: 4000 });
-    }
-  });
-}
+  // Desactivar / Reactivar: en cada fila solo se muestra el botón que aplica
+  desactivar(cliente: ClienteResumenDTO): void {
+    this.eliminacion.desactivarCliente(cliente.cc, cliente.nombreCompleto).subscribe(ok => { if (ok) this.cargar(); });
+  }
+
+  reactivar(cliente: ClienteResumenDTO): void {
+    this.eliminacion.reactivarCliente(cliente.cc, cliente.nombreCompleto).subscribe(ok => { if (ok) this.cargar(); });
+  }
+
+  eliminarDefinitivo(cliente: ClienteResumenDTO): void {
+    this.eliminacion.eliminarClienteDefinitivo(cliente.cc).subscribe(ok => { if (ok) this.cargar(); });
+  }
 
   // ── Helpers de estado ─────────────────────────────────────────────────
   getEstadoClass(estado: string): string {
